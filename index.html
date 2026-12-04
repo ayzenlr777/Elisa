@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Elisa</title>
+<link href="https://fonts.googleapis.com/css?family=Poppins:600,700,800,900" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oleo+Script:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --accent: #FF99C8;
+    --accent-rgb: 255, 188, 188;
+    --accent2: #FF99C8;
+    --accent2-rgb: 255, 188, 188;
+    --texto: #5A3F46;
+    --texto-suave: rgba(90, 63, 70, 0.75);
+    --gato-tamanho: 90px;
+    --gato-ajuste: 0px;
+    --gif-tamanho: 100px;
+    --foto-entrada: clamp(130px, 42vw, 190px);
+
+    /* fundo: grade rosa + ondas nos cantos */
+    --fundo: #fefefe;          /* cor do papel */
+    --linha: #fbdcdc;          /* cor das linhas da grade */
+    --rosa: #FF99C8;           /* rosa das ondas */
+    --rosa-claro: #fddada;     /* faixa clara em volta das ondas */
+    --quadrado: 30px;          /* tamanho de cada quadradinho */
+    --linha-espessura: 2px;    /* espessura das linhas */
+    --onda-tamanho: min(38vw, 250px); /* tamanho das ondas dos cantos */
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    color: var(--texto);
+    background: #FCF5BF;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ===== FUNDO: grade rosa + ondas nos cantos ===== */
+  #wallpaper {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background-color: var(--fundo);
+    background-image:
+      linear-gradient(to right, var(--linha) var(--linha-espessura), transparent var(--linha-espessura)),
+      linear-gradient(to bottom, var(--linha) var(--linha-espessura), transparent var(--linha-espessura));
+    background-size: var(--quadrado) var(--quadrado);
+    background-position: 0 0;
+  }
+
+  #wallpaper .onda {
+    position: absolute;
+    width: var(--onda-tamanho);
+    height: auto;
+    display: block;
+    pointer-events: none;
+  }
+
+  #wallpaper .onda-cima  { top: 0;    right: 0; animation: flutuarCima 7s ease-in-out infinite; }
+  #wallpaper .onda-baixo { bottom: 0; left: 0;  transform: rotate(180deg); animation: flutuarBaixo 8s ease-in-out infinite; }
+
+  /* movimento bem suave (apague as duas linhas "animation" acima para deixar parado) */
+  @keyframes flutuarCima {
+    0%, 100% { transform: translate(0, 0); }
+    50%      { transform: translate(3px, 4px); }
+  }
+  @keyframes flutuarBaixo {
+    0%, 100% { transform: rotate(180deg) translate(0, 0); }
+    50%      { transform: rotate(180deg) translate(3px, 4px); }
+  }
+
+  @keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+
+  /* ===== FUNDO LIMPO: uma cor só, combinando com as bordas e o painel ===== */
+  #wallpaper {
+    background-color: #FCF5BF !important;
+    background-image: linear-gradient(180deg, #FF99C8 0%, #FCF5BF 35%, #D0F4E0 55%, #A8DEFA 78%, #E8C0FC 100%) !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat !important;
+    background-position: 0 0 !important;
+  }
+  #wallpaper .onda { display: none !important; }
+
+  #wallpaperVideo { display: none; }
+
+  #entrada {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    overflow: hidden;
+    background: transparent;
+    transition: opacity 0.9s ease, transform 0.9s ease, visibility 0.9s;
+  }
+
+  #entrada.saindo {
+    opacity: 0;
+    transform: scale(1.08);
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* ===== GATINHO EM CIMA DO BOTÃO ===== */
+  .entrada-botao {
+    position: relative;
+    display: inline-block;
+  }
+
+  /* ===== FOTO DE PERFIL REDONDA (página inicial) ===== */
+  .entrada-foto {
+    width: var(--foto-entrada);
+    height: var(--foto-entrada);
+    padding: 0;
+    border-radius: 50%;
+    border: 5px solid #FF99C8;
+    background: #fff;
+    box-shadow:
+      0 0 0 4px rgba(255, 255, 255, 0.75),
+      0 12px 34px rgba(255, 153, 200, 0.6);
+    overflow: hidden;
+    animation: surgir 1.2s ease both;
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+  }
+
+  .entrada-foto:hover {
+    transform: scale(1.04) rotate(-2deg);
+    box-shadow:
+      0 0 0 4px rgba(255, 255, 255, 0.85),
+      0 16px 40px rgba(255, 153, 200, 0.8);
+  }
+
+  .entrada-foto.quadrada { border-radius: 28px; }
+
+  .entrada-foto img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+
+
+  /* ===== DUAS MOLDURAS DE SELO NA PÁGINA INICIAL ===== */
+  .selos {
+    display: none;  /* fotos da frente removidas (tire esta linha para voltar) */
+    position: relative;
+    width: var(--selos, min(360px, 88vw));
+    aspect-ratio: 1 / 0.75;
+    animation: surgir 1.2s ease both;
+  }
+
+  .selo {
+    position: absolute;
+    width: 54%;
+    /* sem brilho atrás das molduras */
+    filter: none;
+    transition: transform 0.4s ease;
+  }
+
+  .selo.s1 { left: 0; top: 0; transform: rotate(-8deg); z-index: 1; }
+  .selo.s2 { right: 0; bottom: 0; transform: rotate(8deg); z-index: 2; }
+  .selo.s1:hover { transform: rotate(-8deg) scale(1.05); }
+  .selo.s2:hover { transform: rotate(8deg) scale(1.05); }
+
+  .selo-moldura {
+    --r: 5px;   /* tamanho dos furinhos */
+    --p: 15px;  /* distância entre os furinhos */
+    position: relative;
+    width: 100%;
+    aspect-ratio: 0.79;
+    box-sizing: border-box;
+    border: 1.5px solid #FF99C8;  /* borda fininha, cor das estrelas */
+    background: #fff;
+  }
+
+
+  /* nome embaixo das molduras (fonte Oleo Script + degradê rosa correndo) */
+  .nome-frente {
+    font-family: "Oleo Script", "Brush Script MT", cursive;
+    font-weight: 400;
+    font-size: clamp(56px, 17vw, 92px);
+    line-height: 1.1;
+    letter-spacing: 0;
+    text-transform: none;
+    text-align: center;
+    display: inline-block;
+    /* rosa das molduras com uma faixa de rosa forte correndo por cima */
+    background: linear-gradient(90deg, #FF77B7 0%, #FF77B7 25%, #E8C0FC 40%, #A8DEFA 50%, #E8C0FC 60%, #FF77B7 75%, #FF77B7 100%);
+    background-size: 200% 100%;
+    background-repeat: repeat-x;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(0 2px 3px rgba(110, 50, 100, 0.55));
+    animation: nomeGradiente 3.5s linear infinite, surgir 1.2s 0.1s ease both;
+  }
+
+  .selo-foto {
+    position: absolute;
+    inset: 3.5% 4.5%;
+    overflow: hidden;
+    background: #F6DDF5;
+  }
+
+
+  /* ===== CHUVA DE ESTRELAS DENTRO DAS DUAS FOTOS ===== */
+  .chuva-selo {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .estrela-selo {
+    position: absolute;
+    top: -12%;
+    line-height: 1;
+    opacity: 0;
+    text-shadow: 0 0 4px currentColor, 0 1px 3px rgba(90, 40, 80, 0.45);
+    animation: cairEstrelaSelo linear infinite;
+  }
+
+  @keyframes cairEstrelaSelo {
+    0%   { top: -12%; transform: rotate(0deg); opacity: 0; }
+    8%   { opacity: 0.95; }
+    100% { top: 105%; transform: rotate(320deg); opacity: 0.95; }
+  }
+
+  @media (prefers-reduced-motion: reduce) { .estrela-selo { display: none; } }
+
+  .selo-foto img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center;
+    -webkit-user-drag: none;
+    user-select: none;
+  }
+
+  /* ===== ANIMAÇÃO DA FOTO: olhos passeando, piscando e cara de brava ===== */
+  .foto-interna {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    animation: tremerBrava 11s ease-in-out infinite;
+  }
+
+  .foto-cena {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .f-img {
+    position: absolute;
+    inset: 0;
+    background-repeat: no-repeat;
+  }
+
+  .f-olho {
+    position: absolute;
+    overflow: hidden;
+    border-radius: 50%;
+    -webkit-mask-image: radial-gradient(closest-side, #000 74%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 74%, transparent 100%);
+  }
+
+  .f-olhar { animation: olharFoto 7.5s ease-in-out infinite; }
+
+  .f-olhar.segue {
+    animation: none;
+    transition: transform 0.14s ease-out;
+  }
+
+  @keyframes olharFoto {
+    0%, 10%   { transform: translate(0, 0); }
+    20%, 34%  { transform: translate(-13%, 4%); }
+    44%, 58%  { transform: translate(12%, -3%); }
+    68%, 78%  { transform: translate(4%, 9%); }
+    88%, 100% { transform: translate(0, 0); }
+  }
+
+  .f-palpebra {
+    position: absolute;
+    border-radius: 50%;
+    border-bottom: 1.5px solid #6b3b40;
+    transform-origin: 50% 0;
+    transform: scaleY(0);
+    animation: piscarFoto 5s ease-in-out infinite;
+    -webkit-mask-image: radial-gradient(closest-side, #000 86%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 86%, transparent 100%);
+  }
+
+  @keyframes piscarFoto {
+    0%, 40%, 100% { transform: scaleY(0); }
+    44% { transform: scaleY(1); }
+    48% { transform: scaleY(0); }
+    78% { transform: scaleY(0); }
+    81% { transform: scaleY(1); }
+    85% { transform: scaleY(0); }
+  }
+
+  /* sobrancelha/pálpebra inclinada: a personagem fica brava */
+  .f-ceja {
+    position: absolute;
+    border-radius: 999px;
+    background: #5b2d36;
+    opacity: 0;
+    transform-origin: 50% 50%;
+    animation: ficarBrava 11s ease-in-out infinite;
+  }
+
+  @keyframes ficarBrava {
+    0%, 60%   { opacity: 0; transform: scaleX(0.3); }
+    64%, 76%  { opacity: 1; transform: scaleX(1); }
+    80%, 100% { opacity: 0; transform: scaleX(0.3); }
+  }
+
+  /* marca de raiva que "pipoca" ao lado do rosto */
+  .f-raiva {
+    position: absolute;
+    opacity: 0;
+    transform-origin: 50% 50%;
+    animation: popRaiva 11s ease-in-out infinite;
+  }
+
+  @keyframes popRaiva {
+    0%, 62%   { opacity: 0; transform: scale(0.3) rotate(-10deg); }
+    66%       { opacity: 1; transform: scale(1.25) rotate(6deg); }
+    69%       { transform: scale(0.95) rotate(-4deg); }
+    72%, 76%  { opacity: 1; transform: scale(1.1) rotate(4deg); }
+    80%, 100% { opacity: 0; transform: scale(0.6) rotate(0deg); }
+  }
+
+  /* tremidinha de raiva */
+  @keyframes tremerBrava {
+    0%, 63%, 77%, 100% { transform: translate(0, 0); }
+    65% { transform: translate(-0.8px, 0.4px); }
+    67% { transform: translate(0.8px, -0.4px); }
+    69% { transform: translate(-0.8px, 0); }
+    71% { transform: translate(0.8px, 0.4px); }
+    73% { transform: translate(-0.6px, -0.3px); }
+    75% { transform: translate(0.6px, 0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .foto-interna, .f-olhar, .f-palpebra, .f-ceja, .f-raiva { animation: none !important; }
+  }
+
+
+  /* ===== CHUVA DE ESTRELAS DA PÁGINA INICIAL (cai de cima e some devagar) ===== */
+  .chuva-entrada {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .estrela-entrada {
+    position: absolute;
+    top: -30px;
+    line-height: 1;
+    opacity: 0;
+    color: #FF99C8;
+    text-shadow: 0 0 6px currentColor;
+    animation: cairEstrelaEntrada linear infinite;
+  }
+
+  @keyframes cairEstrelaEntrada {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+    4%   { opacity: 0.95; }
+    100% { transform: translateY(105vh) rotate(300deg); opacity: 0.95; }
+  }
+
+  @media (prefers-reduced-motion: reduce) { .estrela-entrada { display: none; } }
+
+  /* GIF no canto de baixo, à direita (só na página inicial) */
+  .gif-enter {
+    position: absolute;
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    width: var(--gif-tamanho);
+    height: auto;
+    display: block;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    animation: surgirOpaco 1.2s 0.2s ease both;
+  }
+
+  /* gatinho em cima da rádio (a base da imagem = linha de cima do player) */
+  .gato-radio {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    transform: translate(-50%, var(--gato-ajuste));
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .gatinho {
+    width: var(--gato-tamanho);
+    height: auto;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+    animation: surgirOpaco 1.2s 0.2s ease both;
+  }
+
+  @keyframes surgirOpaco {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  #btnEnter {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    font: inherit;
+    font-size: clamp(13px, 2.4vw, 16px);
+    font-weight: 600;
+    letter-spacing: 0.32em;
+    padding: 12px 34px 12px 38px;
+    color: #FF77B7;
+    background: rgba(255, 255, 255, 0.55);
+    border: 2px solid #FF99C8;
+    border-radius: 999px;
+    box-shadow: 0 8px 30px rgba(255, 153, 200, 0.35);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: all 0.35s ease;
+    animation: surgir 1.2s 0.2s ease both, pulsar 3.2s 1.4s ease-in-out infinite;
+  }
+
+  #btnEnter::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -80%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+    transform: skewX(-20deg);
+    animation: brilho 4.5s ease-in-out infinite;
+  }
+
+  #btnEnter:hover {
+    transform: translateY(-3px) scale(1.05);
+    background: #FF99C8;
+    color: #FFFFFF;
+    border-color: #FF99C8;
+    box-shadow: 0 12px 40px rgba(255, 153, 200, 0.6);
+  }
+
+  @keyframes brilho {
+    0%, 55% { left: -80%; }
+    100% { left: 140%; }
+  }
+
+  @keyframes pulsar {
+    0%, 100% { box-shadow: 0 8px 30px rgba(255, 153, 200, 0.35); }
+    50% { box-shadow: 0 8px 30px rgba(255, 153, 200, 0.35), 0 0 0 12px rgba(255, 153, 200, 0); }
+  }
+
+  @keyframes surgir {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  #perfil {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    padding: 24px 16px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.9s ease, visibility 0.9s;
+  }
+
+  #perfil.visivel { opacity: 1; visibility: visible; }
+
+  /* coluna: painel + botão voltar embaixo */
+  .perfil-coluna {
+    margin: auto;
+    width: 100%;
+    max-width: 350px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .painel {
+    margin: 0;
+    width: 100%;
+    max-width: 350px;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 26px 20px 22px;
+    text-align: center;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 2px solid rgba(255, 153, 200, 0.6);
+    box-shadow: 0 20px 50px rgba(255, 153, 200, 0.25);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    opacity: 0;
+    transform: translateY(40px) scale(0.96);
+  }
+
+  #perfil.visivel .painel {
+    animation: entrarPainel 1s 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+
+  @keyframes entrarPainel {
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .brilhos-painel {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+    border-radius: 22px;
+  }
+
+  .brilho-particula {
+    position: absolute;
+    top: -20px;
+    font-size: 12px;
+    line-height: 1;
+    opacity: 0;
+    animation: cairBrilho linear infinite;
+    pointer-events: none;
+    color: #FF99C8;
+    text-shadow: 0 0 6px currentColor;
+  }
+
+  @keyframes cairBrilho {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+    6% { opacity: 0.95; }
+    100% { transform: translateY(480px) rotate(360deg); opacity: 0.95; }
+  }
+
+  .painel > *:not(.brilhos-painel) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .painel > *:not(.brilhos-painel) { opacity: 0; transform: translateY(14px); }
+  #perfil.visivel .painel > *:not(.brilhos-painel) { animation: surgir 0.8s ease forwards; }
+  #perfil.visivel .painel > *:nth-child(2) { animation-delay: 0.65s; }
+  #perfil.visivel .painel > *:nth-child(3) { animation-delay: 0.80s; }
+  #perfil.visivel .painel > *:nth-child(4) { animation-delay: 0.95s; }
+  #perfil.visivel .painel > *:nth-child(5) { animation-delay: 1.10s; }
+  #perfil.visivel .painel > *:nth-child(6) { animation-delay: 1.25s; }
+
+  .foto-moldura {
+    width: 104px;
+    height: 104px;
+    margin: 0 auto 12px;
+    padding: 3px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #FF99C8, #FF99C8);
+    box-shadow: 0 10px 30px rgba(255, 153, 200, 0.4);
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+  }
+
+  .foto-moldura:hover {
+    transform: scale(1.06) rotate(-2deg);
+    box-shadow: 0 14px 36px rgba(255, 153, 200, 0.5);
+  }
+
+  .foto-moldura.quadrada,
+  .foto-moldura.quadrada img { border-radius: 22px; }
+
+  .foto-moldura img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center top;
+    border-radius: 50%;
+    background: #FFF0F8;
+  }
+
+  .nome {
+    font-size: clamp(21px, 5vw, 26px);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #8A5560;
+    word-break: break-word;
+  }
+
+  /* nome com texto em degradê que se move (Moving Gradient Text) */
+  .nome-texto {
+    display: inline-block;
+    background: linear-gradient(90deg, #FF99C8, #E8C0FC, #A8DEFA, #E8C0FC, #FF99C8);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    -webkit-text-stroke: 0;
+    text-shadow: none;
+    filter: drop-shadow(0 2px 3px rgba(110, 50, 100, 0.55));
+    animation: nomeGradiente 4s linear infinite;
+  }
+
+  @keyframes nomeGradiente {
+    0%   { background-position: 200% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .divisor {
+    width: 56px;
+    height: 2px;
+    margin: 9px auto 11px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, transparent, #FF99C8, #FF99C8, transparent);
+  }
+
+  .frases { display: flex; flex-direction: column; gap: 5px; margin-bottom: 15px; }
+
+  .frase {
+    font-size: 13px;
+    font-style: italic;
+    line-height: 1.5;
+    color: var(--texto-suave);
+    padding: 2px 6px;
+    transition: color 0.3s ease, transform 0.3s ease;
+  }
+
+  .frase:hover {
+    color: #8A5560;
+    transform: translateY(-1px) scale(1.02);
+  }
+
+  .info {
+    text-align: left;
+    padding: 12px 15px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(255, 153, 200, 0.4);
+    box-shadow: inset 0 0 18px rgba(255, 153, 200, 0.1);
+    transition: transform 0.35s ease, border-color 0.35s ease;
+  }
+
+  .info:hover {
+    transform: translateY(-2px);
+    border-color: #FF99C8;
+  }
+
+  .info-titulo {
+    font-size: 10.5px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: #E070A8;
+    margin-bottom: 7px;
+    font-weight: 700;
+  }
+
+  .info-texto {
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--texto);
+    white-space: pre-line;
+  }
+
+  .rodape {
+    margin-top: 14px;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: rgba(90, 63, 70, 0.5);
+  }
+
+  /* ===== BOTÃO VOLTAR ===== */
+  #btnVoltar {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    padding: 10px 24px 10px 16px;
+    color: #FF77B7;
+    background: rgba(255, 255, 255, 0.6);
+    border: 2px solid #FF99C8;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(255, 153, 200, 0.3);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: all 0.35s ease;
+    opacity: 0;
+  }
+
+  #btnVoltar svg {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.3s ease;
+  }
+
+  #perfil.visivel #btnVoltar { animation: surgir 0.8s 1.5s ease forwards; }
+
+  #btnVoltar:hover {
+    transform: translateY(-2px) scale(1.05);
+    background: #FF99C8;
+    color: #FFFFFF;
+    border-color: #FF99C8;
+    box-shadow: 0 12px 32px rgba(255, 153, 200, 0.55);
+  }
+
+  #btnVoltar:hover svg { transform: translateX(-3px); }
+
+  /* ===== PLAYER FOFO ===== */
+  #player-fofo {
+    position: fixed;
+    bottom: 22px;
+    left: 22px;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1.5px solid rgba(255, 153, 200, 0.5);
+    border-radius: 50px;
+    padding: 8px 14px 8px 8px;
+    box-shadow: 0 8px 25px rgba(255, 153, 200, 0.25);
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+    transition: all 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .play-btn-fofo {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #FF99C8, #FF99C8);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(255, 153, 200, 0.4);
+    transition: transform 0.25s ease;
+  }
+
+  .play-btn-fofo:hover { transform: scale(1.1); }
+
+  .play-btn-fofo svg {
+    width: 16px;
+    height: 16px;
+    fill: white;
+  }
+
+  .player-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .player-titulo {
+    font-size: 11px;
+    font-weight: 600;
+    color: #8A5560;
+  }
+
+  .player-sub {
+    font-size: 9px;
+    color: #C48A98;
+    letter-spacing: 0.5px;
+  }
+
+  #ytWrap {
+    position: fixed;
+    left: -9999px;
+    top: 0;
+    width: 200px;
+    height: 200px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Cursor */
+  #cursor {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 12px;
+    height: 13px;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0;
+    display: none;
+    transition: opacity 0.25s ease;
+    will-change: transform;
+  }
+
+  #cursor.visivel { opacity: 1; }
+
+  #cursor svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transform-origin: 1px 1px;
+    transition: transform 0.2s ease;
+    filter:
+      drop-shadow(0 0 2px rgba(255, 153, 200, 1))
+      drop-shadow(0 0 5px rgba(232, 192, 252, 0.8));
+  }
+
+  #cursor.sobre-link svg { transform: scale(1.3); }
+  #cursor.clicando svg { transform: scale(0.85); }
+
+  #chuva {
+    position: fixed;
+    inset: 0;
+    z-index: 99;
+    pointer-events: none;
+    display: none;
+  }
+
+  html.cursor-custom #cursor,
+  html.cursor-custom #chuva { display: block; }
+
+  html.cursor-custom,
+  html.cursor-custom * { cursor: none !important; }
+
+  @media (max-width: 480px) {
+    .painel { padding: 24px 16px 20px; border-radius: 20px; }
+    .foto-moldura { width: 96px; height: 96px; }
+    #btnEnter { padding: 11px 28px 11px 32px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #wallpaper .onda { animation: none !important; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <div id="wallpaper">
+    <video id="wallpaperVideo" muted loop autoplay playsinline preload="auto"></video>
+
+    <svg class="onda onda-cima" viewBox="0 0 600 640" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <path id="formaOnda" d="M 10 -20 C 34 70 90 108 170 106 C 222 105 246 118 262 172 C 280 228 332 252 420 236 C 472 227 504 262 508 332 C 512 402 486 470 522 530 C 542 565 574 590 620 604 L 620 -20 Z"/>
+        <clipPath id="recorteOnda"><use href="#formaOnda"/></clipPath>
+      </defs>
+      <use href="#formaOnda" fill="var(--rosa-claro)" stroke="var(--rosa-claro)" stroke-width="58" stroke-linejoin="round"/>
+      <use href="#formaOnda" fill="var(--rosa)"/>
+      <g clip-path="url(#recorteOnda)">
+        <use href="#formaOnda" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2" transform="translate(-20 14)"/>
+      </g>
+    </svg>
+
+    <svg class="onda onda-baixo" viewBox="0 0 600 640" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <path id="formaOnda2" d="M 10 -20 C 34 70 90 108 170 106 C 222 105 246 118 262 172 C 280 228 332 252 420 236 C 472 227 504 262 508 332 C 512 402 486 470 522 530 C 542 565 574 590 620 604 L 620 -20 Z"/>
+        <clipPath id="recorteOnda2"><use href="#formaOnda2"/></clipPath>
+      </defs>
+      <use href="#formaOnda2" fill="var(--rosa-claro)" stroke="var(--rosa-claro)" stroke-width="58" stroke-linejoin="round"/>
+      <use href="#formaOnda2" fill="var(--rosa)"/>
+      <g clip-path="url(#recorteOnda2)">
+        <use href="#formaOnda2" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2" transform="translate(-20 14)"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="chuva-entrada" id="chuvaEntrada" aria-hidden="true"></div>
+
+  <div id="entrada">
+    
+    <div class="selos" id="selos">
+      <div class="selo s1"><div class="selo-moldura"><div class="selo-foto"><img id="entradaFotoImg" alt="Foto 1" draggable="false"></div></div></div>
+      <div class="selo s2"><div class="selo-moldura"><div class="selo-foto"><img id="entradaFotoImg2" alt="Foto 2" draggable="false"></div></div></div>
+    </div>
+
+    <h1 class="nome-frente" id="nomeFrente"></h1>
+
+    <img class="gif-enter" id="gifEnter" alt="" draggable="false">
+
+    <div class="entrada-botao">
+      <button id="btnEnter" type="button" aria-label="Entrar no perfil">ENTRAR</button>
+    </div>
+  </div>
+
+  <main id="perfil">
+   <div class="perfil-coluna">
+    <section class="painel">
+      <div class="brilhos-painel" id="brilhosPainel"></div>
+
+      <div class="foto-moldura" id="fotoMoldura">
+        <img id="foto" alt="Foto de perfil">
+      </div>
+      <h1 class="nome"><span class="nome-texto" id="nome"></span></h1>
+      <div>
+        <div class="divisor"></div>
+        <div class="frases" id="frases"></div>
+      </div>
+      <div class="info">
+        <div class="info-titulo" id="infoTitulo"></div>
+        <div class="info-texto" id="infoTexto"></div>
+      </div>
+      <div class="rodape" id="rodape"></div>
+    </section>
+
+    <button id="btnVoltar" type="button" aria-label="Voltar para a página inicial">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5.5 9 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>VOLTAR</span>
+    </button>
+   </div>
+  </main>
+
+  <!-- Player fofo (sempre visível) -->
+  <div id="player-fofo">
+    <div class="gato-radio">
+      <img class="gatinho" id="gatinho" alt="" draggable="false">
+    </div>
+    <button class="play-btn-fofo" id="btnPlay" onclick="toggleMusica()">
+      <svg id="iconePlay" viewBox="0 0 24 24">
+        <path d="M8 5v14l11-7z"/>
+      </svg>
+    </button>
+    <div class="player-info">
+      <div class="player-titulo">Music</div>
+      <div class="player-sub">♪ tocando</div>
+    </div>
+  </div>
+
+  <!-- Player do YouTube escondido (só o som) -->
+  <div id="ytWrap" aria-hidden="true"><div id="ytPlayer"></div></div>
+
+  <canvas id="chuva"></canvas>
+  <div id="cursor" aria-hidden="true">
+    <svg viewBox="0 0 20 22" xmlns="http://www.w3.org/2000/svg">
+      <path d="M2 1.5 L2 17.5 L6.3 13.6 L9.1 19.8 L11.7 18.6 L8.9 12.5 L14.6 12.5 Z"
+            fill="#FF99C8" stroke="#E8C0FC" stroke-width="1.4" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+<script>
+const CONFIG = {
+  foto: "https://xvto.com.br/ft/vto/6b05ddaae163d.png",
+  formatoFoto: "circulo",
+  papelDeParedeEntrada: "",
+  papelDeParede: "",
+  tipoPapelDeParede: "auto",
+  fundoPainel: "",
+  fundoPainelOpacidade: 0.6,
+  nome: "Elisa",
+  frases: [
+    "Um brinde aos nossos defeitos, pq nossas qualidades filho da puta nenhum reconhece"
+  ],
+  infoTitulo: "Sobre mim",
+  infoTexto: "Vai Cuidar Da Sua Vida",
+  rodape: "",
+  cursorPersonalizado: true,
+  chuvaDoCursor: false,
+  corPrincipal: "#FF99C8",
+
+  // ----- Música (ID do vídeo do YouTube: o que vem depois de watch?v=) -----
+  musicaYoutube: "MjCgy_0DhDg",
+
+  // ----- Duas fotos em moldura de selo (página inicial, em cima do ENTRAR) -----
+  fotoEntrada:  "https://xatimg.com/image/uY2uVZsmpJ9a.png",   // foto da moldura da esquerda (link da imagem)
+  fotoEntrada2: "https://xatimg.com/image/XxUQpERAnv5K.png",   // foto da moldura da direita (link da imagem)
+  tamanhoSelos: 360,          // largura do conjunto em px (no celular encolhe sozinho)
+
+  // ----- GIF no canto de baixo, à direita da página inicial -----
+  gifEnter: "",  // link direto do GIF (vazio = não aparece)
+  gifEnterTamanho: 100,   // largura em px
+
+  // ----- Gatinho em cima da rádio (player de música) -----
+  gatinho: "https://s15.gifyu.com/images/bWvJo.webp",
+  gatinhoTamanho: 120,
+  gatinhoAjuste: 0
+};
+
+(function () {
+  "use strict";
+
+  var FOTO_PADRAO = "data:image/svg+xml;utf8," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">' +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="#FF99C8"/><stop offset="1" stop-color="#FF99C8"/></linearGradient></defs>' +
+    '<rect width="200" height="200" fill="url(#g)"/>' +
+    '<circle cx="100" cy="78" r="34" fill="#fff" fill-opacity=".9"/>' +
+    '<path d="M32 200c4-42 34-66 68-66s64 24 68 66z" fill="#fff" fill-opacity=".9"/></svg>'
+  );
+
+  function hexParaRgb(hex) {
+    var h = String(hex).replace("#", "").trim();
+    if (h.length === 3) h = h.split("").map(function (c) { return c + c; }).join("");
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) return "255, 188, 188";
+    return parseInt(h.slice(0, 2), 16) + ", " + parseInt(h.slice(2, 4), 16) + ", " + parseInt(h.slice(4, 6), 16);
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var raiz = document.documentElement;
+
+  raiz.style.setProperty("--accent", CONFIG.corPrincipal);
+  raiz.style.setProperty("--accent-rgb", hexParaRgb(CONFIG.corPrincipal));
+
+  // Duas fotos em moldura de selo (página inicial)
+  [["entradaFotoImg", CONFIG.fotoEntrada], ["entradaFotoImg2", CONFIG.fotoEntrada2]].forEach(function (par) {
+    var el = $(par[0]);
+    el.src = par[1] || FOTO_PADRAO;
+    el.onerror = function () { el.onerror = null; el.src = FOTO_PADRAO; };
+  });
+  raiz.style.setProperty("--selos", "min(" + CONFIG.tamanhoSelos + "px, 88vw)");
+
+  $("nomeFrente").textContent = CONFIG.nome;
+
+  // GIF no canto de baixo
+  var gifEnter = $("gifEnter");
+  if (CONFIG.gifEnter) {
+    gifEnter.src = CONFIG.gifEnter;
+    raiz.style.setProperty("--gif-tamanho", CONFIG.gifEnterTamanho + "px");
+    gifEnter.onerror = function () { gifEnter.style.display = "none"; };
+  } else {
+    gifEnter.style.display = "none";
+  }
+
+  // Chuva de estrelas da página inicial
+  (function () {
+    var box = document.getElementById("chuvaEntrada");
+    if (!box) return;
+    var cores = ["#FF99C8", "#E8C0FC", "#A8DEFA", "#D0F4E0", "#FCF5BF", "#FFFFFF"];
+    for (var i = 0; i < 40; i++) {
+      var e = document.createElement("span");
+      e.className = "estrela-entrada";
+      e.textContent = "★";
+      e.style.left = Math.random() * 100 + "%";
+      e.style.fontSize = (12 + Math.random() * 12) + "px";
+      e.style.color = cores[Math.floor(Math.random() * cores.length)];
+      e.style.animationDuration = (7 + Math.random() * 6) + "s";
+      e.style.animationDelay = (-Math.random() * 12) + "s";
+      box.appendChild(e);
+    }
+  })();
+
+  // Chuva de estrelas dentro das duas fotos (todas as cores do fundo)
+  (function () {
+    var cores = ["#FF99C8", "#E8C0FC", "#A8DEFA", "#D0F4E0", "#FCF5BF", "#FFFFFF"];
+    var quantidade = 9;   // estrelas por foto
+    document.querySelectorAll(".selo-foto").forEach(function (foto) {
+      var caixa = document.createElement("div");
+      caixa.className = "chuva-selo";
+      for (var i = 0; i < quantidade; i++) {
+        var e = document.createElement("span");
+        e.className = "estrela-selo";
+        e.textContent = "★";
+        e.style.left = (4 + Math.random() * 88) + "%";
+        e.style.fontSize = (11 + Math.random() * 9) + "px";
+        e.style.color = cores[Math.floor(Math.random() * cores.length)];
+        e.style.animationDuration = (4 + Math.random() * 4) + "s";
+        e.style.animationDelay = (-Math.random() * 8) + "s";
+        caixa.appendChild(e);
+      }
+      foto.appendChild(caixa);
+    });
+  })();
+
+  // Gatinho
+  var gatinho = $("gatinho");
+  if (CONFIG.gatinho) {
+    gatinho.src = CONFIG.gatinho;
+    raiz.style.setProperty("--gato-tamanho", CONFIG.gatinhoTamanho + "px");
+    raiz.style.setProperty("--gato-ajuste", CONFIG.gatinhoAjuste + "px");
+    gatinho.onerror = function () { gatinho.style.display = "none"; };
+  } else {
+    gatinho.style.display = "none";
+    raiz.style.setProperty("--gato-tamanho", "20px");
+  }
+
+  // Foto do perfil
+  var foto = $("foto");
+  foto.src = CONFIG.foto || FOTO_PADRAO;
+  foto.onerror = function () { foto.onerror = null; foto.src = FOTO_PADRAO; };
+  if (CONFIG.formatoFoto === "quadrado") $("fotoMoldura").classList.add("quadrada");
+
+  $("nome").textContent = CONFIG.nome;
+
+  document.title = CONFIG.nome;
+
+  $("infoTitulo").textContent = CONFIG.infoTitulo;
+  $("infoTexto").textContent = CONFIG.infoTexto;
+
+  var caixaFrases = $("frases");
+  CONFIG.frases.forEach(function (texto) {
+    var p = document.createElement("div");
+    p.className = "frase";
+    p.textContent = texto;
+    caixaFrases.appendChild(p);
+  });
+
+  if (CONFIG.rodape) $("rodape").textContent = CONFIG.rodape;
+  else $("rodape").style.display = "none";
+
+  var reduzir = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  (function criarBrilhosPainel() {
+    var container = document.getElementById("brilhosPainel");
+    if (!container) return;
+
+    var cores = ["#FF99C8", "#E8C0FC", "#A8DEFA", "#D0F4E0", "#FCF5BF", "#FFFFFF"];
+    var quantidade = 18;
+
+    for (var i = 0; i < quantidade; i++) {
+      var p = document.createElement("span");
+      p.className = "brilho-particula";
+      p.textContent = "★";
+
+      var tamanho = 15 + Math.random() * 9;
+      p.style.fontSize = tamanho + "px";
+      p.style.left = Math.random() * 100 + "%";
+      p.style.color = cores[Math.floor(Math.random() * cores.length)];
+      p.style.textShadow = "0 0 " + (4 + Math.random() * 6) + "px " + p.style.color;
+      p.style.animationDuration = (4 + Math.random() * 5) + "s";
+      p.style.animationDelay = (-Math.random() * 7) + "s";
+
+      container.appendChild(p);
+    }
+  })();
+
+  var temMouse = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (CONFIG.cursorPersonalizado && temMouse) {
+    var cursorEl = $("cursor");
+    var canvas = $("chuva");
+    var ctx = canvas.getContext("2d");
+    var rgbChuva = hexParaRgb(CONFIG.corPrincipal);
+    var chuvaLigada = CONFIG.chuvaDoCursor && !reduzir;
+    var mx = -100, my = -100, noPagina = false;
+    var gotas = [], quadro = 0, rodando = false;
+    var MAX_GOTAS = 140;
+    var coresEstrela = ["#FF99C8", "#E8C0FC", "#A8DEFA", "#FCF5BF", "#FFFFFF"];
+
+    raiz.classList.add("cursor-custom");
+
+    function ajustarCanvas() {
+      var d = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(window.innerWidth * d);
+      canvas.height = Math.round(window.innerHeight * d);
+      canvas.style.width = window.innerWidth + "px";
+      canvas.style.height = window.innerHeight + "px";
+      ctx.setTransform(d, 0, 0, d, 0, 0);
+    }
+    ajustarCanvas();
+    window.addEventListener("resize", ajustarCanvas);
+
+    function novaGota() {
+      if (gotas.length >= MAX_GOTAS) return;
+      gotas.push({
+        x: mx + (Math.random() * 14 - 7),
+        y: my + 4 + Math.random() * 8,
+        vx: Math.random() * 0.3 - 0.15,
+        vy: 0.2 + Math.random() * 0.3,
+        a: 0.75 + Math.random() * 0.25,
+        r: 2.2 + Math.random() * 1.8,
+        rot: Math.random() * Math.PI,
+        vr: (Math.random() - 0.5) * 0.12,
+        cor: coresEstrela[Math.floor(Math.random() * coresEstrela.length)]
+      });
+    }
+
+    function desenhar() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      quadro++;
+      if (noPagina && chuvaLigada && quadro % 4 === 0) novaGota();
+      ctx.lineCap = "round";
+      ctx.lineWidth = 1.4;
+      for (var i = gotas.length - 1; i >= 0; i--) {
+        var g = gotas[i];
+        g.vy = Math.min(g.vy + 0.015, 0.95);
+        g.x += g.vx;
+        g.y += g.vy;
+        g.a -= 0.006;
+        g.rot += g.vr;
+        if (g.a <= 0 || g.y > window.innerHeight) { gotas.splice(i, 1); continue; }
+        ctx.save();
+        ctx.translate(g.x, g.y);
+        ctx.rotate(g.rot);
+        ctx.globalAlpha = Math.max(0, Math.min(1, g.a));
+        ctx.fillStyle = g.cor;
+        ctx.shadowColor = g.cor;
+        ctx.shadowBlur = 3;
+        ctx.beginPath();
+        for (var k = 0; k < 10; k++) {
+          var ang = k * Math.PI / 5 - Math.PI / 2;
+          var raio = (k % 2 === 0) ? g.r : g.r * 0.45;
+          var px = Math.cos(ang) * raio, py = Math.sin(ang) * raio;
+          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      if (noPagina || gotas.length) requestAnimationFrame(desenhar);
+      else rodando = false;
+    }
+
+    function iniciar() {
+      if (!rodando && chuvaLigada) { rodando = true; requestAnimationFrame(desenhar); }
+    }
+
+    document.addEventListener("mousemove", function (e) {
+      mx = e.clientX; my = e.clientY;
+      cursorEl.style.transform = "translate3d(" + (mx - 1) + "px," + (my - 1) + "px,0)";
+      if (!noPagina) { noPagina = true; cursorEl.classList.add("visivel"); }
+      if (chuvaLigada) { if (Math.random() < 0.7) novaGota(); iniciar(); }
+    }, { passive: true });
+
+    document.documentElement.addEventListener("mouseleave", function () {
+      noPagina = false;
+      cursorEl.classList.remove("visivel");
+    });
+
+    document.addEventListener("mouseover", function (e) {
+      var alvo = e.target && e.target.closest ? e.target.closest("button, a, [role='button']") : null;
+      cursorEl.classList.toggle("sobre-link", !!alvo);
+    });
+
+    document.addEventListener("mousedown", function () { cursorEl.classList.add("clicando"); });
+    document.addEventListener("mouseup", function () { cursorEl.classList.remove("clicando"); });
+  }
+
+  var entrada = $("entrada");
+  var perfil = $("perfil");
+  var jaEntrou = false;
+  var ocultarTimer = null;
+  var iconePlay = $("iconePlay");
+
+  var playSVG = '<path d="M8 5v14l11-7z"/>';
+  var pauseSVG = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+
+  // ----- Música via YouTube (player escondido) -----
+  var yt = null, ytPronto = false, querTocar = false;
+
+  window.onYouTubeIframeAPIReady = function () {
+    yt = new YT.Player("ytPlayer", {
+      width: "200",
+      height: "200",
+      videoId: CONFIG.musicaYoutube,
+      playerVars: { autoplay: 0, controls: 0, disablekb: 1, playsinline: 1, rel: 0 },
+      events: {
+        onReady: function () {
+          ytPronto = true;
+          if (querTocar) yt.playVideo();
+        },
+        onStateChange: function (e) {
+          if (e.data === 1) iconePlay.innerHTML = pauseSVG;
+          else if (e.data === 2 || e.data === 5) iconePlay.innerHTML = playSVG;
+          else if (e.data === 0) yt.playVideo(); // repete
+        },
+        onError: function () { querTocar = false; iconePlay.innerHTML = playSVG; }
+      }
+    });
+  };
+  var ytTag = document.createElement("script");
+  ytTag.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(ytTag);
+
+  function tocar() {
+    querTocar = true;
+    iconePlay.innerHTML = pauseSVG;
+    if (ytPronto) yt.playVideo();
+  }
+
+  function primeiraInteracao(e) {
+    ["pointerdown", "keydown", "touchstart"].forEach(function (ev) {
+      document.removeEventListener(ev, primeiraInteracao, true);
+    });
+    if (e.target && e.target.closest && e.target.closest("#player-fofo")) return;
+    tocar();
+  }
+  ["pointerdown", "keydown", "touchstart"].forEach(function (ev) {
+    document.addEventListener(ev, primeiraInteracao, true);
+  });
+
+  function entrar() {
+    if (jaEntrou) return;
+    jaEntrou = true;
+    entrada.classList.add("saindo");
+    perfil.classList.add("visivel");
+
+    tocar();
+    iconePlay.innerHTML = pauseSVG;
+
+    clearTimeout(ocultarTimer);
+    ocultarTimer = setTimeout(function () { entrada.style.display = "none"; }, 1000);
+  }
+
+  // Volta para a página inicial (a música continua tocando)
+  function voltar() {
+    if (!jaEntrou) return;
+    jaEntrou = false;
+    clearTimeout(ocultarTimer);
+    entrada.style.display = "";
+    void entrada.offsetWidth;
+    entrada.classList.remove("saindo");
+    perfil.classList.remove("visivel");
+    perfil.scrollTop = 0;
+  }
+
+  window.toggleMusica = function() {
+    if (!ytPronto) {
+      querTocar = !querTocar;
+      iconePlay.innerHTML = querTocar ? pauseSVG : playSVG;
+      return;
+    }
+    if (yt.getPlayerState() === 1) {
+      querTocar = false;
+      yt.pauseVideo();
+    } else {
+      querTocar = true;
+      yt.playVideo();
+    }
+  };
+
+  $("btnEnter").addEventListener("click", entrar);
+  $("btnVoltar").addEventListener("click", voltar);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !jaEntrou) entrar();
+  });
+})();
+</script>
+</body>
+</html>
